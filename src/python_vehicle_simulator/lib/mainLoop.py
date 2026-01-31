@@ -19,12 +19,14 @@ def printSimInfo():
         DSRV('depthAutopilot',z_d)                                       
         frigate('headingAutopilot',U,psi_d)
         otter('headingAutopilot',psi_d,V_c,beta_c,tau_X)                  
+        otter3d('headingAutopilot',psi_d,V_c,beta_c,tau_X)                  
         ROVzefakkel('headingAutopilot',U,psi_d)                          
         semisub('DPcontrol',x_d,y_d,psi_d,V_c,beta_c)                       
         shipClarke83('headingAutopilot',psi_d,L,B,T,Cb,V_c,beta_c,tau_X)  
         supply('DPcontrol',x_d,y_d,psi_d,V_c,beta_c)      
         tanker('headingAutopilot',psi_d,V_c,beta_c,depth)    
         remus100('depthHeadingAutopilot',z_d,psi_d,V_c,beta_c)
+        torpedo('depthHeadingAutopilot',z_d,psi_d,V_c,beta_c)
     """     
     
     print('---------------------------------------------------------------------------------------')
@@ -33,13 +35,15 @@ def printSimInfo():
     print(' 1 - Deep submergence rescue vehicle (DSRV): controlled by a stern plane, L = 5.0 m')
     print(' 2 - Frigate: rudder-controlled ship described by a nonlinear Nomoto model, L = 100.0 m')
     print(' 3 - Otter unmanned surface vehicle (USV): controlled by two propellers, L = 2.0 m')
-    print(' 4 - ROV Zefakkel: rudder-controlled ship described by a nonlinear Nomoto model, L = 54.0 m')
-    print(' 5 - Semisubmersible: controlled by tunnel thrusters and main propellers, L = 84.5 m')
-    print(' 6 - Ship: linear maneuvering model specified by L, B and T using the Clarke (1983) formulas')
-    print(' 7 - Offshore supply vessel: controlled by tunnel thrusters and main propellers, L = 76.2 m')
-    print(' 8 - Tanker: rudder-controlled ship model including shallow water effects, L = 304.8 m')
-    print(' 9 - REMUS 100: AUV controlled by stern planes, a tail rudder and a propeller, L = 1.6 m')
-    print("10 - Torpedo: Inspired by the REMUS 100 AUV, configurable fins and propeller, L = 1.6 m")
+    print(' 4 - Otter USV 3-DOF: 3-DOF horizontal-plane model, controlled by two propellers, L = 2.0 m')
+    print(' 5 - Otter USV 3-DOF (tuned): same as 4 with yaw calibration to match constrained 6-DOF')
+    print(' 6 - ROV Zefakkel: rudder-controlled ship described by a nonlinear Nomoto model, L = 54.0 m')
+    print(' 7 - Semisubmersible: controlled by tunnel thrusters and main propellers, L = 84.5 m')
+    print(' 8 - Ship: linear maneuvering model specified by L, B and T using the Clarke (1983) formulas')
+    print(' 9 - Offshore supply vessel: controlled by tunnel thrusters and main propellers, L = 76.2 m')
+    print('10 - Tanker: rudder-controlled ship model including shallow water effects, L = 304.8 m')
+    print('11 - REMUS 100: AUV controlled by stern planes, a tail rudder and a propeller, L = 1.6 m')
+    print("12 - Torpedo: Inspired by the REMUS 100 AUV, configurable fins and propeller, L = 1.6 m")
     print('---------------------------------------------------------------------------------------')    
     
 ###############################################################################    
@@ -63,7 +67,7 @@ def simulate(N, sampleTime, vehicle):
     DOF = 6                     # degrees of freedom
     t = 0                       # initial simulation time
 
-    # Initial state vectors
+    # Initial state vectors #0.03754241
     eta = np.array([0, 0, 0, 0, 0, 0], float)    # position/attitude, user editable
     nu = vehicle.nu                              # velocity, defined by vehicle class
     u_actual = vehicle.u_actual                  # actual inputs, defined by vehicle class
@@ -86,7 +90,9 @@ def simulate(N, sampleTime, vehicle):
         elif (vehicle.controlMode == 'DPcontrol'):
             u_control = vehicle.DPcontrol(eta,nu,sampleTime)                   
         elif (vehicle.controlMode == 'stepInput'):
-            u_control = vehicle.stepInput(t)          
+            u_control = vehicle.stepInput(t)
+        elif (vehicle.controlMode == 'customTestInput'):
+            u_control = vehicle.customTestInput(t)          
         
         # Store simulation data in simData
         signals = np.append( np.append( np.append(eta,nu),u_control), u_actual )

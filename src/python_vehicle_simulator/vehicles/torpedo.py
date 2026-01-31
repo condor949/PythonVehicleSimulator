@@ -57,9 +57,9 @@ Author:     Braden Meyers
 import numpy as np
 import math
 import sys
-from python_vehicle_simulator.lib.control import integralSMC
-from python_vehicle_simulator.lib.gnc import crossFlowDrag,forceLiftDrag,Hmtrx,m2c,gvect,ssa
-from python_vehicle_simulator.lib.actuator import fin, thruster
+from lib.control import integralSMC
+from lib.gnc import crossFlowDrag,forceLiftDrag,Hmtrx,m2c,gvect,ssa
+from lib.actuator import fin, thruster
 
 # Class Vehicle
 class torpedo:

@@ -48,8 +48,8 @@ Author:     Thor I. Fossen
 import numpy as np
 import math
 import sys
-from python_vehicle_simulator.lib.control import integralSMC
-from python_vehicle_simulator.lib.gnc import crossFlowDrag,forceLiftDrag,Hmtrx,m2c,gvect,ssa
+from lib.control import integralSMC
+from lib.gnc import crossFlowDrag,forceLiftDrag,Hmtrx,m2c,gvect,ssa
 
 # Class Vehicle
 class remus100:

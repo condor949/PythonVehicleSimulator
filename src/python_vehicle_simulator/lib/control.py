@@ -11,8 +11,8 @@ Author:     Thor I. Fossen
 """
 
 import numpy as np
-from python_vehicle_simulator.lib.guidance import refModel3
-from python_vehicle_simulator.lib.gnc import ssa, Rzyx
+from lib.guidance import refModel3
+from lib.gnc import ssa, Rzyx
 
 # SISO PID pole placement
 def PIDpolePlacement(

@@ -14,11 +14,11 @@ import os
 import sys 
 import webbrowser
 import matplotlib.pyplot as plt
-from python_vehicle_simulator.vehicles import (
-    DSRV, frigate, otter, ROVzefakkel, semisub, shipClarke83, supply, tanker, 
+from vehicles import (
+    DSRV, frigate, otter, otter3d, ROVzefakkel, semisub, shipClarke83, supply, tanker,
     remus100, torpedo
 )
-from python_vehicle_simulator.lib import (
+from lib import (
     printSimInfo, printVehicleinfo, simulate, plotVehicleStates, plotControls, 
     plot3D
 )
@@ -39,6 +39,8 @@ Vehicle constructors:
   DSRV('depthAutopilot', z_d)                                        
   frigate('headingAutopilot', U, psi_d)
   otter('headingAutopilot', psi_d, V_c, beta_c, tau_X)                  
+  otter3d('headingAutopilot', psi_d, V_c, beta_c, tau_X)                  
+  otter3d(..., k_Mr=2.25, k_Dr=0.5, k_nl=0.5)  # 3-DOF tuned
   ROVzefakkel('headingAutopilot', U, psi_d)                          
   semisub('DPcontrol', x_d, y_d, psi_d, V_c, beta_c)                      
   shipClarke83('headingAutopilot', psi_d, L, B, T, Cb, V_c, beta_c, tau_X)  
@@ -59,14 +61,16 @@ def main():
     vehicleOptions = {
         '1': lambda: DSRV('depthAutopilot', 60.0),
         '2': lambda: frigate('headingAutopilot', 10.0, 100.0),
-        '3': lambda: otter('headingAutopilot', 100.0, 0.3, -30.0, 200.0),
-        '4': lambda: ROVzefakkel('headingAutopilot', 3.0, 100.0),
-        '5': lambda: semisub('DPcontrol', 10.0, 10.0, 40.0, 0.5, 190.0),
-        '6': lambda: shipClarke83('headingAutopilot', -20.0, 70, 8, 6, 0.7, 0.5, 10.0, 1e5),
-        '7': lambda: supply('DPcontrol', 4.0, 4.0, 50.0, 0.5, 20.0),
-        '8': lambda: tanker('headingAutopilot', -20, 0.5, 150, 20, 80),
-        '9': lambda: remus100('depthHeadingAutopilot', 30, 50, 1525, 0.5, 170),
-        '10': lambda: torpedo('depthHeadingAutopilot', 30, 50, 1525, 0.5, 170),
+        '3': lambda: otter(),
+        '4': lambda: otter3d(),
+        '5': lambda: otter3d(k_Mr=0.225, k_Dr=0.0001, k_nl=0.005),
+        '6': lambda: ROVzefakkel('headingAutopilot', 3.0, 100.0),
+        '7': lambda: semisub('DPcontrol', 10.0, 10.0, 40.0, 0.5, 190.0),
+        '8': lambda: shipClarke83('headingAutopilot', -20.0, 70, 8, 6, 0.7, 0.5, 10.0, 1e5),
+        '9': lambda: supply('DPcontrol', 4.0, 4.0, 50.0, 0.5, 20.0),
+        '10': lambda: tanker('headingAutopilot', -20, 0.5, 150, 20, 80),
+        '11': lambda: remus100('depthHeadingAutopilot', 30, 50, 1525, 0.5, 170),
+        '12': lambda: torpedo('depthHeadingAutopilot', 30, 50, 1525, 0.5, 170),
     }
 
     if no in vehicleOptions:

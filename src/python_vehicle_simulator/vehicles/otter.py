@@ -41,8 +41,8 @@ Author:     Thor I. Fossen
 """
 import numpy as np
 import math
-from python_vehicle_simulator.lib.control import PIDpolePlacement
-from python_vehicle_simulator.lib.gnc import Smtrx, Hmtrx, Rzyx, m2c, crossFlowDrag, sat
+from lib.control import PIDpolePlacement
+from lib.gnc import Smtrx, Hmtrx, Rzyx, m2c, crossFlowDrag, sat
 
 # Class Vehicle
 class otter:
@@ -77,6 +77,8 @@ class otter:
                 + str(r)
                 + " deg"
                 )
+        elif controlSystem == "customTestInput":
+            self.controlDescription = "Custom test sequence: 0-30s off, 30-60s full ahead, 60-90s asymmetric, 90-100s off"
         else:
             self.controlDescription = "Step inputs for n1 and n2"
             controlSystem = "stepInput"
@@ -88,7 +90,7 @@ class otter:
         self.tauX = tau_X  # surge force (N)
 
         # Initialize the Otter USV model
-        self.T_n = 0.1  # propeller time constants (s)
+        self.T_n = 1.0  # propeller time constants (s)
         self.L = 2.0    # length (m)
         self.B = 1.08   # beam (m)
         self.nu = np.array([0, 0, 0, 0, 0, 0], float)  # velocity vector
@@ -257,10 +259,15 @@ class otter:
 
         # Payload force and moment expressed in BODY
         R = Rzyx(eta[3], eta[4], eta[5])
-        f_payload = np.matmul(R.T, np.array([0, 0, self.mp * self.g], float))              
+        f_payload = np.matmul(R.T, np.array([0, 0, self.mp * self.g], float))
+                    
         m_payload = np.matmul(self.S_rp, f_payload)
         g_0 = np.array([ f_payload[0],f_payload[1],f_payload[2], 
                          m_payload[0],m_payload[1],m_payload[2] ])
+       # print(f"g_0 = {g_0}")
+       # print(f"G = {self.G}")
+       # print(np.linalg.solve(self.G[2:5,2:5], g_0[2:5]))
+       # exit(0)
 
         # Control forces and moments - with propeller revolution saturation
         thrust = np.zeros(2)
@@ -301,6 +308,9 @@ class otter:
         )
 
         nu_dot = Dnu_c + np.matmul(self.Minv, sum_tau)  # USV dynamics
+        nu_dot[3]=0
+        nu_dot[4]=0
+        nu_dot[2]=0
         n_dot = (u_control - n) / self.T_n  # propeller dynamics
 
         # Forward Euler integration [k+1]
@@ -396,4 +406,32 @@ class otter:
 
         u_control = np.array([n1, n2], float)
 
+        return u_control
+
+    def customTestInput(self, t):
+        """
+        u = customTestInput(t) generates custom test sequence:
+        - 0-30s: propellers off
+        - 30-60s: both propellers full speed ahead (straight)
+        - 60-90s: left propeller half speed, right full speed
+        - 90-100s: propellers off
+        """
+        if t < 30:
+            # 0-30s: propellers off
+            n1 = 0
+            n2 = 0
+        elif t < 60:
+            # 30-60s: both propellers full speed ahead (straight)
+            n1 = 100  # rad/s
+            n2 = 100  # rad/s
+        elif t < 90:
+            # 60-90s: left propeller half speed, right full speed
+            n1 = 50   # rad/s (half speed)
+            n2 = 100  # rad/s (full speed)
+        else:
+            # 90-100s: propellers off
+            n1 = 0
+            n2 = 0
+
+        u_control = np.array([n1, n2], float)
         return u_control

@@ -4,6 +4,7 @@
 from .DSRV import *
 from .frigate import *
 from .otter import *
+from .otter3d import *
 from .ROVzefakkel import *
 from .semisub import *
 from .shipClarke83 import *

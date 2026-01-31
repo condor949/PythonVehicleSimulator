@@ -48,8 +48,8 @@ Author:     Thor I. Fossen
 """
 import numpy as np
 import math
-from python_vehicle_simulator.lib.control import DPpolePlacement
-from python_vehicle_simulator.lib.gnc import sat
+from lib.control import DPpolePlacement
+from lib.gnc import sat
 
 # Class Vehicle
 class supply:
